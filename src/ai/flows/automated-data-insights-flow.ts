@@ -17,16 +17,18 @@ const AutomatedDataInsightsInputSchema = z.object({
   totalInvoiced: z.number().describe('The total invoiced amount after applying filters.'),
   averageWaitDays: z.number().describe('The average number of days waited for an appointment.'),
   averageAttentionDuration: z.number().describe('The average duration of appointments in minutes.'),
+  averageSatisfaction: z.number().describe('The average patient satisfaction score (1-5).'),
   totalFollowUpCases: z.number().describe('The total number of cases requiring follow-up.'),
   totalHospitalizations: z.number().describe('The total number of hospitalizations.'),
   totalLabExams: z.number().describe('The total number of laboratory exams performed.'),
   totalImageExams: z.number().describe('The total number of imaging exams performed.'),
-  attentionsByMonth: z.record(z.string(), z.number()).describe('Distribution of attentions by month (e.g., {"Enero": 120, "Febrero": 150}).'),
-  attentionsByQuarter: z.record(z.string(), z.number()).describe('Distribution of attentions by quarter (e.g., {"Q1": 300, "Q2": 250}).'),
-  attentionsBySpecialty: z.record(z.string(), z.number()).describe('Distribution of attentions by medical specialty (e.g., {"Cardiología": 80, "Pediatría": 100}).'),
-  appointmentStatusDistribution: z.record(z.string(), z.number()).describe('Distribution of appointment statuses (e.g., {"Completada": 90, "Cancelada": 10}).'),
-  invoicingByMonth: z.record(z.string(), z.number()).describe('Total invoicing by month (e.g., {"Enero": 15000, "Febrero": 18000}).'),
-  averageWaitDaysBySpecialty: z.record(z.string(), z.number()).describe('Average wait days by medical specialty (e.g., {"Cardiología": 5, "Pediatría": 3}).'),
+  attentionsByMonth: z.record(z.string(), z.number()).describe('Distribution of attentions by month.'),
+  attentionsByQuarter: z.record(z.string(), z.number()).describe('Distribution of attentions by quarter.'),
+  attentionsBySpecialty: z.record(z.string(), z.number()).describe('Distribution of attentions by medical specialty.'),
+  appointmentStatusDistribution: z.record(z.string(), z.number()).describe('Distribution of appointment statuses.'),
+  invoicingByMonth: z.record(z.string(), z.number()).describe('Total invoicing by month.'),
+  averageWaitDaysBySpecialty: z.record(z.string(), z.number()).describe('Average wait days by medical specialty.'),
+  satisfactionBySpecialty: z.record(z.string(), z.number()).describe('Average satisfaction by medical specialty.'),
 });
 export type AutomatedDataInsightsInput = z.infer<typeof AutomatedDataInsightsInputSchema>;
 
@@ -43,7 +45,7 @@ const prompt = ai.definePrompt({
   name: 'automatedDataInsightsPrompt',
   input: { schema: AutomatedDataInsightsInputSchema },
   output: { schema: AutomatedDataInsightsOutputSchema },
-  prompt: `You are an expert data analyst specialized in clinical data. Your task is to provide a concise and actionable interpretation of the provided clinical dataset. Focus on identifying key trends, anomalies, and offering clear insights.
+  prompt: `You are an expert data analyst specialized in clinical data and patient experience. Your task is to provide a concise and actionable interpretation of the provided clinical dataset, with a strong focus on patient satisfaction and operational efficiency.
 
 Here is the clinical data:
 
@@ -52,25 +54,20 @@ Total Records: {{{totalRecords}}}
 Total Invoiced: {{{totalInvoiced}}}
 Average Wait Days: {{{averageWaitDays}}}
 Average Attention Duration: {{{averageAttentionDuration}}} minutes
-Total Follow-Up Cases: {{{totalFollowUpCases}}}
-Total Hospitalizations: {{{totalHospitalizations}}}
-Total Lab Exams: {{{totalLabExams}}}
-Total Image Exams: {{{totalImageExams}}}
+Average Patient Satisfaction: {{{averageSatisfaction}}} / 5
 
 Attentions by Month: {{{JSON.stringify attentionsByMonth}}}
-Attentions by Quarter: {{{JSON.stringify attentionsByQuarter}}}
 Attentions by Specialty: {{{JSON.stringify attentionsBySpecialty}}}
-Appointment Status Distribution: {{{JSON.stringify appointmentStatusDistribution}}}
-Invoicing by Month: {{{JSON.stringify invoicingByMonth}}}
 Average Wait Days by Specialty: {{{JSON.stringify averageWaitDaysBySpecialty}}}
+Satisfaction by Specialty: {{{JSON.stringify satisfactionBySpecialty}}}
 
 Provide a summary that includes:
-1.  **Overall Summary**: Briefly describe the key figures (total records, total invoiced).
-2.  **Key Trends**: Identify patterns in monthly/quarterly attentions, invoicing, and popular specialties. For example, mention the month with the highest attentions or invoicing, or the most demanded specialty.
-3.  **Operational Insights**: Comment on average wait times, attention duration, and follow-up/hospitalization rates. Highlight any specialties with unusually high or low wait times.
-4.  **Actionable Recommendations**: Suggest potential areas for improvement or further investigation based on the data.
+1.  **Overall Summary**: Briefly describe key figures and the general satisfaction level.
+2.  **Patient Experience Trends**: Identify which specialties have the highest and lowest satisfaction scores. Correlate if possible with wait times or duration.
+3.  **Operational Insights**: Comment on average wait times vs satisfaction. High wait times usually impact satisfaction; highlight if this trend is visible.
+4.  **Actionable Recommendations**: Suggest strategies to improve satisfaction in low-scoring areas or ways to maintain high performance in top areas.
 
-Ensure the summary is clear, concise, and directly addresses the data provided. If there are any applied filters, mention how they might influence the interpretation.
+Ensure the summary is clear, professional, and directly addresses the data provided.
 `,
 });
 

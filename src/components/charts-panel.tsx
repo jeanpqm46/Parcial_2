@@ -62,7 +62,19 @@ export default function ChartsPanel({ data, mode }: ChartsPanelProps) {
       value: parseFloat((specWaitTimes[k].total / specWaitTimes[k].count).toFixed(1)) 
     })).sort((a, b) => b.value - a.value).slice(0, 8);
 
-    // 6. Resources usage (Lab, Image, Both, None)
+    // 6. Satisfaction by specialty
+    const specSatisfaction = data.reduce((acc: any, curr) => {
+      if (!acc[curr.especialidad]) acc[curr.especialidad] = { total: 0, count: 0 };
+      acc[curr.especialidad].total += curr.satisfaccion_1_5;
+      acc[curr.especialidad].count += 1;
+      return acc;
+    }, {});
+    const satisfactionBySpec = Object.keys(specSatisfaction).map(k => ({ 
+      name: k, 
+      value: parseFloat((specSatisfaction[k].total / specSatisfaction[k].count).toFixed(1)) 
+    })).sort((a, b) => b.value - a.value);
+
+    // 7. Resources usage
     const resourceUsage = data.reduce((acc: any, curr) => {
       if (curr.examen_laboratorio && curr.examen_imagen) acc.Both++;
       else if (curr.examen_laboratorio) acc.Lab++;
@@ -78,7 +90,7 @@ export default function ChartsPanel({ data, mode }: ChartsPanelProps) {
       { name: 'Sin Exámenes', value: resourceUsage.None },
     ];
 
-    return { attentionsByMonth, attentionsBySpec, statusDist, invoicingByMonth, waitBySpec, resourceData };
+    return { attentionsByMonth, attentionsBySpec, statusDist, invoicingByMonth, waitBySpec, resourceData, satisfactionBySpec };
   }, [data]);
 
   if (!chartData) return null;
@@ -112,17 +124,17 @@ export default function ChartsPanel({ data, mode }: ChartsPanelProps) {
 
         <Card className="border-none shadow-sm">
           <CardHeader>
-            <CardTitle className="text-lg">Facturación por Mes</CardTitle>
-            <CardDescription>Total recaudado en dólares</CardDescription>
+            <CardTitle className="text-lg">Nivel de Satisfacción por Especialidad</CardTitle>
+            <CardDescription>Escala de 1 a 5 estrellas</CardDescription>
           </CardHeader>
           <CardContent className="h-[300px]">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={chartData.invoicingByMonth}>
+              <BarChart data={chartData.satisfactionBySpec.slice(0, 6)}>
                 <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                <XAxis dataKey="name" fontSize={12} tickLine={false} axisLine={false} />
-                <YAxis fontSize={12} tickLine={false} axisLine={false} />
-                <Tooltip formatter={(value) => `$${value}`} />
-                <Bar dataKey="value" fill="#3182ce" radius={[4, 4, 0, 0]} />
+                <XAxis dataKey="name" fontSize={10} tickLine={false} axisLine={false} interval={0} />
+                <YAxis domain={[0, 5]} fontSize={12} tickLine={false} axisLine={false} />
+                <Tooltip />
+                <Bar dataKey="value" fill="#f59e0b" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </CardContent>
@@ -181,7 +193,7 @@ export default function ChartsPanel({ data, mode }: ChartsPanelProps) {
     <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
       <Card className="border-none shadow-sm">
         <CardHeader>
-          <CardTitle className="text-lg">Espera Promedio por Especialidad</CardTitle>
+          <CardTitle className="text-lg">Espera Promedio vs Especialidad</CardTitle>
           <CardDescription>Días de espera promedio (Top 8)</CardDescription>
         </CardHeader>
         <CardContent className="h-[400px]">

@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Sparkles, Loader2, X } from 'lucide-react';
+import { Sparkles, Loader2 } from 'lucide-react';
 import { generateAutomatedInsights } from '@/ai/flows/automated-data-insights-flow';
 import { ClinicalRecord, FilterState } from '@/lib/types';
 import {
@@ -67,12 +67,25 @@ export default function AIInsights({ data, filters }: AIInsightsProps) {
         return acc;
       }, {});
 
+      const satisfactionBySpecRaw = data.reduce((acc: any, curr) => {
+        if (!acc[curr.especialidad]) acc[curr.especialidad] = { total: 0, count: 0 };
+        acc[curr.especialidad].total += curr.satisfaccion_1_5;
+        acc[curr.especialidad].count += 1;
+        return acc;
+      }, {});
+
+      const satisfactionBySpecialty = Object.keys(satisfactionBySpecRaw).reduce((acc: any, k) => {
+        acc[k] = parseFloat((satisfactionBySpecRaw[k].total / satisfactionBySpecRaw[k].count).toFixed(1));
+        return acc;
+      }, {});
+
       const result = await generateAutomatedInsights({
         appliedFilters: filters,
         totalRecords: data.length,
         totalInvoiced: data.reduce((acc, curr) => acc + curr.monto_facturado, 0),
         averageWaitDays: data.reduce((acc, curr) => acc + curr.dias_espera, 0) / data.length,
         averageAttentionDuration: data.reduce((acc, curr) => acc + curr.duracion_minutos, 0) / data.length,
+        averageSatisfaction: data.reduce((acc, curr) => acc + curr.satisfaccion_1_5, 0) / data.length,
         totalFollowUpCases: data.filter(d => d.requiere_seguimiento).length,
         totalHospitalizations: data.filter(d => d.hospitalizacion).length,
         totalLabExams: data.filter(d => d.examen_laboratorio).length,
@@ -82,7 +95,8 @@ export default function AIInsights({ data, filters }: AIInsightsProps) {
         attentionsBySpecialty,
         appointmentStatusDistribution,
         invoicingByMonth,
-        averageWaitDaysBySpecialty
+        averageWaitDaysBySpecialty,
+        satisfactionBySpecialty
       });
 
       setInsight(result.summary);
@@ -108,7 +122,7 @@ export default function AIInsights({ data, filters }: AIInsightsProps) {
             Análisis de Inteligencia Artificial
           </DialogTitle>
           <DialogDescription>
-            ClinicalInsight Pro analiza las tendencias y métricas para ofrecerle conclusiones automáticas.
+            ClinicalInsight Pro analiza las tendencias de servicio y satisfacción para ofrecerle conclusiones automáticas.
           </DialogDescription>
         </DialogHeader>
         
@@ -116,7 +130,7 @@ export default function AIInsights({ data, filters }: AIInsightsProps) {
           {isLoading ? (
             <div className="flex flex-col items-center gap-4 text-center">
               <Loader2 className="animate-spin text-primary" size={40} />
-              <p className="text-sm text-muted-foreground">Procesando registros clínicos y generando interpretación...</p>
+              <p className="text-sm text-muted-foreground">Procesando registros clínicos y nivel de satisfacción...</p>
             </div>
           ) : insight ? (
             <ScrollArea className="h-full w-full pr-4">

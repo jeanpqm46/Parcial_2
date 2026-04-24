@@ -10,7 +10,7 @@ import {
   ClipboardList, 
   Hospital, 
   Beaker, 
-  ImageIcon 
+  Star 
 } from 'lucide-react';
 import { ClinicalRecord } from '@/lib/types';
 
@@ -26,10 +26,10 @@ export default function KPIGrid({ data }: KPIGridProps) {
     const totalInvoiced = data.reduce((acc, curr) => acc + curr.monto_facturado, 0);
     const avgWaitDays = data.reduce((acc, curr) => acc + curr.dias_espera, 0) / totalRecords;
     const avgDuration = data.reduce((acc, curr) => acc + curr.duracion_minutos, 0) / totalRecords;
+    const avgSatisfaction = data.reduce((acc, curr) => acc + curr.satisfaccion_1_5, 0) / totalRecords;
     const totalFollowUp = data.filter(d => d.requiere_seguimiento).length;
     const totalHospitalizations = data.filter(d => d.hospitalizacion).length;
     const totalLabExams = data.filter(d => d.examen_laboratorio).length;
-    const totalImageExams = data.filter(d => d.examen_imagen).length;
 
     const labPercentage = ((totalLabExams / totalRecords) * 100).toFixed(1);
 
@@ -49,11 +49,19 @@ export default function KPIGrid({ data }: KPIGridProps) {
         bg: 'bg-emerald-50' 
       },
       { 
+        label: 'Satisfacción Promedio', 
+        value: `${avgSatisfaction.toFixed(1)} / 5`, 
+        icon: Star, 
+        color: 'text-amber-600', 
+        bg: 'bg-amber-50',
+        subtitle: 'Puntuación de pacientes'
+      },
+      { 
         label: 'Espera Promedio', 
         value: `${avgWaitDays.toFixed(1)} días`, 
         icon: Clock, 
-        color: 'text-amber-700', 
-        bg: 'bg-amber-50' 
+        color: 'text-indigo-700', 
+        bg: 'bg-indigo-50' 
       },
       { 
         label: 'Duración Promedio', 
@@ -66,8 +74,8 @@ export default function KPIGrid({ data }: KPIGridProps) {
         label: 'Seguimientos', 
         value: totalFollowUp.toLocaleString(), 
         icon: ClipboardList, 
-        color: 'text-indigo-700', 
-        bg: 'bg-indigo-50' 
+        color: 'text-slate-700', 
+        bg: 'bg-slate-100' 
       },
       { 
         label: 'Hospitalizaciones', 
@@ -83,13 +91,6 @@ export default function KPIGrid({ data }: KPIGridProps) {
         icon: Beaker, 
         color: 'text-cyan-700', 
         bg: 'bg-cyan-50' 
-      },
-      { 
-        label: 'Exámenes Imagen', 
-        value: totalImageExams.toLocaleString(), 
-        icon: ImageIcon, 
-        color: 'text-orange-700', 
-        bg: 'bg-orange-50' 
       },
     ];
   }, [data]);
