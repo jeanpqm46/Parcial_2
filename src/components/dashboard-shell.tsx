@@ -2,7 +2,7 @@
 
 import React, { useState, useMemo } from 'react';
 import { Sidebar, SidebarContent, SidebarHeader, SidebarProvider, SidebarMenu, SidebarMenuItem, SidebarMenuButton } from '@/components/ui/sidebar';
-import { LayoutDashboard, Table as TableIcon, Upload, PieChart, Info, Menu } from 'lucide-react';
+import { LayoutDashboard, Table as TableIcon, Upload, PieChart, Info, Menu, ShieldCheck } from 'lucide-react';
 import { ClinicalRecord, FilterState } from '@/lib/types';
 import DataUploader from '@/components/data-uploader';
 import KPIGrid from '@/components/kpi-grid';
@@ -51,14 +51,14 @@ export default function DashboardShell() {
 
   return (
     <SidebarProvider>
-      <div className="flex min-h-screen w-full bg-background">
-        <Sidebar className="border-r shadow-sm">
+      <div className="flex min-h-screen w-full bg-background/50">
+        <Sidebar className="border-r border-primary/5 bg-slate-900 text-slate-100">
           <SidebarHeader className="p-6">
             <div className="flex items-center gap-2">
-              <div className="bg-primary p-2 rounded-lg text-primary-foreground">
-                <LayoutDashboard size={20} />
+              <div className="bg-accent p-2 rounded-lg text-white shadow-lg shadow-accent/20">
+                <ShieldCheck size={20} />
               </div>
-              <h1 className="font-headline font-bold text-xl tracking-tight text-primary">ClinicalInsight Pro</h1>
+              <h1 className="font-headline font-bold text-xl tracking-tight text-white">ClinicalInsight <span className="text-accent">Pro</span></h1>
             </div>
           </SidebarHeader>
           <SidebarContent className="px-3">
@@ -67,7 +67,7 @@ export default function DashboardShell() {
                 <SidebarMenuButton 
                   isActive={activeTab === 'upload'} 
                   onClick={() => setActiveTab('upload')}
-                  className="w-full justify-start py-6 px-4"
+                  className={`w-full justify-start py-6 px-4 transition-all ${activeTab === 'upload' ? 'bg-white/10 text-white' : 'text-slate-400 hover:text-white hover:bg-white/5'}`}
                 >
                   <Upload className="mr-3" size={18} />
                   <span>Carga de Datos</span>
@@ -78,7 +78,7 @@ export default function DashboardShell() {
                   isActive={activeTab === 'overview'} 
                   onClick={() => setActiveTab('overview')}
                   disabled={data.length === 0}
-                  className="w-full justify-start py-6 px-4"
+                  className={`w-full justify-start py-6 px-4 transition-all ${activeTab === 'overview' ? 'bg-white/10 text-white' : 'text-slate-400 hover:text-white hover:bg-white/5'}`}
                 >
                   <LayoutDashboard className="mr-3" size={18} />
                   <span>Panel General</span>
@@ -89,7 +89,7 @@ export default function DashboardShell() {
                   isActive={activeTab === 'analysis'} 
                   onClick={() => setActiveTab('analysis')}
                   disabled={data.length === 0}
-                  className="w-full justify-start py-6 px-4"
+                  className={`w-full justify-start py-6 px-4 transition-all ${activeTab === 'analysis' ? 'bg-white/10 text-white' : 'text-slate-400 hover:text-white hover:bg-white/5'}`}
                 >
                   <PieChart className="mr-3" size={18} />
                   <span>Análisis Avanzado</span>
@@ -100,7 +100,7 @@ export default function DashboardShell() {
                   isActive={activeTab === 'table'} 
                   onClick={() => setActiveTab('table')}
                   disabled={data.length === 0}
-                  className="w-full justify-start py-6 px-4"
+                  className={`w-full justify-start py-6 px-4 transition-all ${activeTab === 'table' ? 'bg-white/10 text-white' : 'text-slate-400 hover:text-white hover:bg-white/5'}`}
                 >
                   <TableIcon className="mr-3" size={18} />
                   <span>Registros Detallados</span>
@@ -114,16 +114,16 @@ export default function DashboardShell() {
           <div className="max-w-7xl mx-auto space-y-8">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
               <div>
-                <h2 className="text-3xl font-headline font-bold text-foreground">
-                  {activeTab === 'upload' && 'Bienvenido a ClinicalInsight Pro'}
-                  {activeTab === 'overview' && 'Panel de Control'}
-                  {activeTab === 'analysis' && 'Análisis de Datos'}
-                  {activeTab === 'table' && 'Explorador de Datos'}
+                <h2 className="text-3xl font-headline font-extrabold text-primary">
+                  {activeTab === 'upload' && 'Centro de Datos'}
+                  {activeTab === 'overview' && 'Inteligencia Operativa'}
+                  {activeTab === 'analysis' && 'Análisis Estratégico'}
+                  {activeTab === 'table' && 'Explorador de Registros'}
                 </h2>
-                <p className="text-muted-foreground mt-1">
+                <p className="text-muted-foreground font-medium mt-1">
                   {data.length > 0 
-                    ? `Visualizando ${filteredData.length} de ${data.length} registros.` 
-                    : 'Cargue su archivo CSV para comenzar el análisis.'}
+                    ? `Gestionando ${filteredData.length} de ${data.length} registros clínicos.` 
+                    : 'Inicie cargando el archivo de auditoría clínica para generar insights.'}
                 </p>
               </div>
               {data.length > 0 && <AIInsights data={filteredData} filters={filters} />}
@@ -134,7 +134,7 @@ export default function DashboardShell() {
                 <DataUploader onDataLoaded={handleDataLoaded} />
               </div>
             ) : (
-              <div className="space-y-8 animate-in fade-in duration-500">
+              <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
                 <FilterPanel data={data} filters={filters} setFilters={setFilters} />
                 
                 <KPIGrid data={filteredData} />
@@ -152,7 +152,7 @@ export default function DashboardShell() {
                 )}
 
                 {activeTab === 'table' && (
-                  <div className="bg-card rounded-xl border shadow-sm">
+                  <div className="bg-card rounded-xl border border-primary/5 shadow-sm overflow-hidden">
                     <DataTableView data={filteredData} />
                   </div>
                 )}
