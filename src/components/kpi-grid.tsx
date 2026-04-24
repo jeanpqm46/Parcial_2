@@ -31,61 +31,64 @@ export default function KPIGrid({ data }: KPIGridProps) {
     const totalLabExams = data.filter(d => d.examen_laboratorio).length;
     const totalImageExams = data.filter(d => d.examen_imagen).length;
 
+    const labPercentage = ((totalLabExams / totalRecords) * 100).toFixed(1);
+
     return [
       { 
         label: 'Total Atenciones', 
         value: totalRecords.toLocaleString(), 
         icon: Users, 
-        color: 'text-blue-600', 
+        color: 'text-blue-900', 
         bg: 'bg-blue-50' 
       },
       { 
         label: 'Total Facturado', 
         value: `$${totalInvoiced.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`, 
         icon: DollarSign, 
-        color: 'text-emerald-600', 
+        color: 'text-emerald-700', 
         bg: 'bg-emerald-50' 
       },
       { 
         label: 'Espera Promedio', 
         value: `${avgWaitDays.toFixed(1)} días`, 
         icon: Clock, 
-        color: 'text-amber-600', 
+        color: 'text-amber-700', 
         bg: 'bg-amber-50' 
       },
       { 
         label: 'Duración Promedio', 
         value: `${avgDuration.toFixed(0)} min`, 
         icon: Stethoscope, 
-        color: 'text-purple-600', 
+        color: 'text-purple-700', 
         bg: 'bg-purple-50' 
       },
       { 
         label: 'Seguimientos', 
         value: totalFollowUp.toLocaleString(), 
         icon: ClipboardList, 
-        color: 'text-indigo-600', 
+        color: 'text-indigo-700', 
         bg: 'bg-indigo-50' 
       },
       { 
         label: 'Hospitalizaciones', 
         value: totalHospitalizations.toLocaleString(), 
         icon: Hospital, 
-        color: 'text-rose-600', 
+        color: 'text-rose-700', 
         bg: 'bg-rose-50' 
       },
       { 
         label: 'Exámenes Lab', 
         value: totalLabExams.toLocaleString(), 
+        subtitle: `${labPercentage}% del total`,
         icon: Beaker, 
-        color: 'text-cyan-600', 
+        color: 'text-cyan-700', 
         bg: 'bg-cyan-50' 
       },
       { 
         label: 'Exámenes Imagen', 
         value: totalImageExams.toLocaleString(), 
         icon: ImageIcon, 
-        color: 'text-orange-600', 
+        color: 'text-orange-700', 
         bg: 'bg-orange-50' 
       },
     ];
@@ -99,12 +102,13 @@ export default function KPIGrid({ data }: KPIGridProps) {
         <Card key={idx} className="overflow-hidden border-none shadow-sm bg-card hover:shadow-md transition-shadow">
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm font-medium text-muted-foreground mb-1">{stat.label}</p>
-                <h3 className="text-2xl font-bold tracking-tight">{stat.value}</h3>
+              <div className="space-y-1">
+                <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground/80">{stat.label}</p>
+                <h3 className="text-2xl font-bold tracking-tight text-slate-900">{stat.value}</h3>
+                {stat.subtitle && <p className="text-[10px] font-medium text-muted-foreground">{stat.subtitle}</p>}
               </div>
-              <div className={`${stat.bg} ${stat.color} p-3 rounded-xl`}>
-                <stat.icon size={24} />
+              <div className={`${stat.bg} ${stat.color} p-3 rounded-xl shadow-inner`}>
+                <stat.icon size={22} />
               </div>
             </div>
           </CardContent>

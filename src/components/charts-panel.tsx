@@ -14,7 +14,8 @@ interface ChartsPanelProps {
   mode: 'overview' | 'advanced';
 }
 
-const COLORS = ['#3333CC', '#1F6BB2', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#06b6d4', '#ec4899'];
+const COLORS = ['#1a365d', '#3182ce', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#06b6d4', '#ec4899'];
+const RESOURCE_COLORS = ['#3182ce', '#10b981', '#8b5cf6', '#94a3b8'];
 
 export default function ChartsPanel({ data, mode }: ChartsPanelProps) {
   const chartData = React.useMemo(() => {
@@ -61,7 +62,23 @@ export default function ChartsPanel({ data, mode }: ChartsPanelProps) {
       value: parseFloat((specWaitTimes[k].total / specWaitTimes[k].count).toFixed(1)) 
     })).sort((a, b) => b.value - a.value).slice(0, 8);
 
-    return { attentionsByMonth, attentionsBySpec, statusDist, invoicingByMonth, waitBySpec };
+    // 6. Resources usage (Lab, Image, Both, None)
+    const resourceUsage = data.reduce((acc: any, curr) => {
+      if (curr.examen_laboratorio && curr.examen_imagen) acc.Both++;
+      else if (curr.examen_laboratorio) acc.Lab++;
+      else if (curr.examen_imagen) acc.Image++;
+      else acc.None++;
+      return acc;
+    }, { Lab: 0, Image: 0, Both: 0, None: 0 });
+    
+    const resourceData = [
+      { name: 'Laboratorio', value: resourceUsage.Lab },
+      { name: 'Imagen', value: resourceUsage.Image },
+      { name: 'Ambos', value: resourceUsage.Both },
+      { name: 'Sin Exámenes', value: resourceUsage.None },
+    ];
+
+    return { attentionsByMonth, attentionsBySpec, statusDist, invoicingByMonth, waitBySpec, resourceData };
   }, [data]);
 
   if (!chartData) return null;
@@ -79,15 +96,15 @@ export default function ChartsPanel({ data, mode }: ChartsPanelProps) {
               <AreaChart data={chartData.attentionsByMonth}>
                 <defs>
                   <linearGradient id="colorValue" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#3333CC" stopOpacity={0.1}/>
-                    <stop offset="95%" stopColor="#3333CC" stopOpacity={0}/>
+                    <stop offset="5%" stopColor="#1a365d" stopOpacity={0.1}/>
+                    <stop offset="95%" stopColor="#1a365d" stopOpacity={0}/>
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" vertical={false} />
                 <XAxis dataKey="name" fontSize={12} tickLine={false} axisLine={false} />
                 <YAxis fontSize={12} tickLine={false} axisLine={false} />
                 <Tooltip />
-                <Area type="monotone" dataKey="value" stroke="#3333CC" fillOpacity={1} fill="url(#colorValue)" />
+                <Area type="monotone" dataKey="value" stroke="#1a365d" fillOpacity={1} fill="url(#colorValue)" />
               </AreaChart>
             </ResponsiveContainer>
           </CardContent>
@@ -105,7 +122,7 @@ export default function ChartsPanel({ data, mode }: ChartsPanelProps) {
                 <XAxis dataKey="name" fontSize={12} tickLine={false} axisLine={false} />
                 <YAxis fontSize={12} tickLine={false} axisLine={false} />
                 <Tooltip formatter={(value) => `$${value}`} />
-                <Bar dataKey="value" fill="#1F6BB2" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="value" fill="#3182ce" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </CardContent>
@@ -123,7 +140,7 @@ export default function ChartsPanel({ data, mode }: ChartsPanelProps) {
                 <XAxis type="number" hide />
                 <YAxis dataKey="name" type="category" fontSize={10} width={100} tickLine={false} axisLine={false} />
                 <Tooltip />
-                <Bar dataKey="value" fill="#3333CC" radius={[0, 4, 4, 0]} />
+                <Bar dataKey="value" fill="#1a365d" radius={[0, 4, 4, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </CardContent>
@@ -161,21 +178,50 @@ export default function ChartsPanel({ data, mode }: ChartsPanelProps) {
   }
 
   return (
-    <div className="grid grid-cols-1 gap-8">
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
       <Card className="border-none shadow-sm">
         <CardHeader>
           <CardTitle className="text-lg">Espera Promedio por Especialidad</CardTitle>
-          <CardDescription>Días de espera desde cita solicitada hasta atención (Top 8)</CardDescription>
+          <CardDescription>Días de espera promedio (Top 8)</CardDescription>
         </CardHeader>
         <CardContent className="h-[400px]">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={chartData.waitBySpec}>
               <CartesianGrid strokeDasharray="3 3" vertical={false} />
               <XAxis dataKey="name" fontSize={10} angle={-45} textAnchor="end" height={80} />
-              <YAxis fontSize={12} tickLine={false} axisLine={false} label={{ value: 'Días', angle: -90, position: 'insideLeft' }} />
+              <YAxis fontSize={12} tickLine={false} axisLine={false} />
               <Tooltip />
               <Bar dataKey="value" fill="#ef4444" radius={[4, 4, 0, 0]} />
             </BarChart>
+          </ResponsiveContainer>
+        </CardContent>
+      </Card>
+
+      <Card className="border-none shadow-sm">
+        <CardHeader>
+          <CardTitle className="text-lg">Uso de Recursos de Diagnóstico</CardTitle>
+          <CardDescription>Distribución de exámenes de laboratorio e imagen</CardDescription>
+        </CardHeader>
+        <CardContent className="h-[400px]">
+          <ResponsiveContainer width="100%" height="100%">
+            <PieChart>
+              <Pie
+                data={chartData.resourceData}
+                cx="50%"
+                cy="50%"
+                innerRadius={60}
+                outerRadius={100}
+                paddingAngle={5}
+                dataKey="value"
+                label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}
+              >
+                {chartData.resourceData.map((entry, index) => (
+                  <Cell key={`cell-${index}`} fill={RESOURCE_COLORS[index % RESOURCE_COLORS.length]} />
+                ))}
+              </Pie>
+              <Tooltip />
+              <Legend verticalAlign="bottom" height={36}/>
+            </PieChart>
           </ResponsiveContainer>
         </CardContent>
       </Card>
